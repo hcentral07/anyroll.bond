@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Admin Panel — Anyroll</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:'Inter',system-ui,sans-serif;padding:32px 20px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{margin:0 0 6px;font-size:26px}
+p.sub{color:#888;font-size:13px;margin:0 0 24px}
+a{color:#e50914;text-decoration:none}
+.top-links{display:flex;gap:14px;margin-bottom:24px;font-size:13px;flex-wrap:wrap}
+.top-links a{padding:6px 12px;background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:6px}
+.top-links a:hover{background:#1f1f1f}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:32px}
+.stat{background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:16px;text-align:center}
+.stat b{display:block;font-size:26px;color:#fff}
+.stat span{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px}
+section{margin-bottom:40px;scroll-margin-top:20px}
+section h2{font-size:17px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.09)}
+table{width:100%;border-collapse:collapse;background:#141414;border-radius:10px;overflow:hidden;font-size:12px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+th{background:#1a1a1a;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#aaa}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.badge.owner{background:#4a2a00;color:#ffb056}
+.badge.admin{background:#3a1f00;color:#ff9800}
+.badge.user{background:#222;color:#aaa}
+.badge.blocked{background:#3a1010;color:#ffb4b4}
+button{padding:5px 10px;border:1px solid rgba(255,255,255,.09);background:#0a0a0a;color:#fff;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;margin-right:3px;margin-bottom:3px}
+button:hover{background:#1f1f1f}
+button.danger{color:#ff6b6b;border-color:#5a1a1a}
+button.danger:hover{background:#3a1010}
+form.inline{display:inline}
+input,select{padding:8px 10px;background:#0a0a0a;border:1px solid rgba(255,255,255,.09);color:#fff;border-radius:5px;font-size:12px;outline:0;margin-right:4px;margin-bottom:4px}
+input:focus{border-color:#444}
+.flash{padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:12px;border:1px solid}
+.flash.error{background:#3a1010;color:#ffb4b4;border-color:#5a1a1a}
+.flash.success{background:#0f2e22;color:#9cf0c9;border-color:#1b4d3e}
+.flash.warning{background:#2e2a10;color:#ffdf9c;border-color:#4d421b}
+details{background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:12px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:700;font-size:13px}
+details .body{margin-top:10px;display:grid;gap:6px;max-width:520px}
+code{font-size:11px;color:#9cc;background:#0a0a0a;padding:2px 6px;border-radius:3px;word-break:break-all}
+</style></head><body>
+<div class="wrap">
+  <h1>Admin Panel</h1>
+  <p class="sub">Signed in as <b>{{ user['username'] }}</b> · owners-only console.</p>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="top-links">
+    <a href="/">← Back to site</a>
+    <a href="#users">Users</a>
+    <a href="#providers">Providers</a>
+    <a href="#fallbacks">Fallback videos</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>{{ stats.users }}</b><span>Users</span></div>
+    <div class="stat"><b>{{ stats.owners }}</b><span>Owners</span></div>
+    <div class="stat"><b>{{ stats.admins }}</b><span>Admins</span></div>
+    <div class="stat"><b>{{ stats.blocked }}</b><span>Blocked</span></div>
+    <div class="stat"><b>{{ stats.providers }}</b><span>Providers</span></div>
+    <div class="stat"><b>{{ stats.fallbacks }}</b><span>Fallbacks</span></div>
+  </div>
+
+  <section id="users">
+    <h2>Users</h2>
+    <details>
+      <summary>+ Create user</summary>
+      <form class="body" method="post" action="/adminpanel/users/create">
+        <input name="username" placeholder="Username" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <label style="font-size:12px;color:#aaa"><input type="checkbox" name="is_admin"> Make admin</label>
+        <button type="submit">Create user</button>
+      </form>
+    </details>
+    <table>
+      <thead><tr>
+        <th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u['id'] }}</td>
+          <td><b>{{ u['username'] }}</b></td>
+          <td>{{ u['email'] }}</td>
+          <td>
+            {% if u['is_owner'] %}<span class="badge owner">OWNER</span>
+            {% elif u['is_admin'] %}<span class="badge admin">ADMIN</span>
+            {% else %}<span class="badge user">USER</span>{% endif %}
+          </td>
+          <td>{% if u['is_blocked'] %}<span class="badge blocked">BLOCKED</span>{% else %}—{% endif %}</td>
+          <td>{{ u['created_at'] }}</td>
+          <td>
+            {% if not u['is_owner'] %}
+              <form class="inline" method="post" action="/adminpanel/users/{{ u['id'] }}/block">
+                <button>{{ 'Unblock' if u['is_blocked'] else 'Block' }}</button>
+              </form>
+              <form class="inline" method="post" action="/adminpanel/users/{{ u['id'] }}/promote">
+                <button>{{ 'Demote' if u['is_admin'] else 'Promote' }}</button>
+              </form>
+              <form class="inline" method="post" action="/adminpanel/users/{{ u['id'] }}/reset"
+                    onsubmit="return confirm('Reset password for {{ u['username'] }}?')">
+                <button>Reset PW</button>
+              </form>
+              <form class="inline" method="post" action="/adminpanel/users/{{ u['id'] }}/delete"
+                    onsubmit="return confirm('Delete {{ u['username'] }}?')">
+                <button class="danger">Delete</button>
+              </form>
+            {% else %}
+              <em style="color:#888;font-size:11px">Protected</em>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="providers">
+    <h2>Streaming providers</h2>
+    <details>
+      <summary>+ Add provider</summary>
+      <form class="body" method="post" action="/adminpanel/providers">
+        <input type="hidden" name="action" value="add">
+        <input name="slug" placeholder="slug (lowercase, e.g. myprovider)" required>
+        <input name="name" placeholder="Display name" required>
+        <input name="movie_url" placeholder="Movie URL (use {id})" required>
+        <input name="tv_url" placeholder="TV URL (use {id}, {s}, {e})" required>
+        <label style="font-size:12px;color:#aaa"><input type="checkbox" name="live" checked> Live (used by AUTO)</label>
+        <button type="submit">Add provider</button>
+      </form>
+    </details>
+    <table>
+      <thead><tr><th>Slug</th><th>Name</th><th>Live</th><th>Movie URL</th><th>TV URL</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for p in providers %}
+        <tr>
+          <td><code>{{ p['slug'] }}</code></td>
+          <td>{{ p['name'] }}</td>
+          <td>{{ '✓' if p['live'] else '—' }}</td>
+          <td><code>{{ p['movie_url'] }}</code></td>
+          <td><code>{{ p['tv_url'] }}</code></td>
+          <td>
+            <form class="inline" method="post" action="/adminpanel/providers">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="slug" value="{{ p['slug'] }}">
+              <button>Toggle live</button>
+            </form>
+            <form class="inline" method="post" action="/adminpanel/providers"
+                  onsubmit="return confirm('Delete {{ p['slug'] }}?')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="slug" value="{{ p['slug'] }}">
+              <button class="danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="fallbacks">
+    <h2>Fallback videos</h2>
+    <form method="post" action="/adminpanel/fallbacks" style="margin-bottom:12px">
+      <input type="hidden" name="action" value="add">
+      <input name="url" placeholder="https://…/video.mp4" style="width:60%" required>
+      <button type="submit">Add fallback</button>
+    </form>
+    <table>
+      <thead><tr><th>ID</th><th>URL</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for f in fallbacks %}
+        <tr>
+          <td>{{ f['id'] }}</td>
+          <td><code>{{ f['url'] }}</code></td>
+          <td>
+            <form class="inline" method="post" action="/adminpanel/fallbacks"
+                  onsubmit="return confirm('Delete this fallback?')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ f['id'] }}">
+              <button class="danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+</body></html>

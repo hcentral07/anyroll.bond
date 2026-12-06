@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Profile — Anyroll</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:'Inter',system-ui,sans-serif;padding:40px 20px}
+.wrap{max-width:460px;margin:0 auto;background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:32px}
+h1{margin:0 0 20px;font-size:22px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.row span:first-child{color:#888}
+input{width:100%;background:#0a0a0a;border:1px solid rgba(255,255,255,.09);color:#fff;padding:11px;border-radius:6px;font-size:13px;margin-bottom:10px;box-sizing:border-box;outline:0}
+input:focus{border-color:#444}
+button{padding:11px 20px;border:0;border-radius:6px;background:#e50914;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+button:hover{background:#ff1f2b}
+h2{font-size:15px;margin:28px 0 10px}
+a.back{color:#e50914;text-decoration:none;font-size:13px;display:inline-block;margin-bottom:20px}
+.flash{padding:8px 10px;border-radius:6px;font-size:12px;margin-bottom:12px;border:1px solid}
+.flash.error{background:#3a1010;color:#ffb4b4;border-color:#5a1a1a}
+.flash.success{background:#0f2e22;color:#9cf0c9;border-color:#1b4d3e}
+.flash.warning{background:#2e2a10;color:#ffdf9c;border-color:#4d421b}
+</style></head><body>
+<div class="wrap">
+  <a class="back" href="/">← Back to Anyroll</a>
+  <h1>{{ user['username'] }}</h1>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  <div class="row"><span>Email</span><span>{{ user['email'] }}</span></div>
+  <div class="row"><span>Role</span><span>
+    {% if user['is_owner'] %}Owner{% elif user['is_admin'] %}Admin{% else %}User{% endif %}
+  </span></div>
+  <div class="row"><span>Joined</span><span>{{ user['created_at'] }}</span></div>
+
+  <h2>Change password</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="change_password">
+    <input name="old_password" type="password" placeholder="Current password" required>
+    <input name="new_password" type="password" placeholder="New password" required>
+    <button>Update password</button>
+  </form>
+
+  {% if user['is_owner'] or user['is_admin'] %}
+    <h2>Admin</h2>
+    <a href="/adminpanel" style="color:#e50914;text-decoration:none;font-size:13px">→ Open admin panel</a>
+  {% endif %}
+
+  <div style="margin-top:24px"><a href="/logout" style="color:#888;text-decoration:none;font-size:13px">Log out</a></div>
+</div>
+</body></html>

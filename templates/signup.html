@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Sign up — Anyroll</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+.card{width:min(380px,92vw);background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:32px}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px 'Bebas Neue',Impact,sans-serif;letter-spacing:3px;color:#e50914;margin-bottom:8px}
+h1{margin:0 0 4px;font-size:20px}
+p.sub{color:#888;font-size:12px;margin:0 0 20px}
+input{width:100%;background:#0a0a0a;border:1px solid rgba(255,255,255,.09);color:#fff;padding:12px;border-radius:6px;font-size:13px;margin-bottom:10px;box-sizing:border-box;outline:0}
+input:focus{border-color:#444}
+button{width:100%;padding:12px;border:0;border-radius:6px;background:#e50914;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button:hover{background:#ff1f2b}
+.flash{padding:8px 10px;border-radius:6px;font-size:12px;margin-bottom:12px;border:1px solid}
+.flash.error{background:#3a1010;color:#ffb4b4;border-color:#5a1a1a}
+.flash.success{background:#0f2e22;color:#9cf0c9;border-color:#1b4d3e}
+.flash.warning{background:#2e2a10;color:#ffdf9c;border-color:#4d421b}
+a{color:#e50914;text-decoration:none}
+.foot{margin-top:16px;text-align:center;font-size:12px;color:#888}
+</style></head><body>
+<div class="card">
+  <div class="brand">▶ ANYROLL</div>
+  <h1>Create your account</h1>
+  <p class="sub">Free, no credit card.</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  <form method="post">
+    <input name="username" placeholder="Username" required autofocus>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password (min 6 chars)" required>
+    <button type="submit">Sign up</button>
+  </form>
+  <div class="foot">Already have an account? <a href="/login">Login</a></div>
+</div>
+</body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>People — Anyroll</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:'Inter',system-ui,sans-serif;padding:32px 20px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 20px}
+input{width:100%;padding:12px;background:#141414;border:1px solid rgba(255,255,255,.09);color:#fff;border-radius:8px;outline:0;font-size:14px;box-sizing:border-box;margin-bottom:20px}
+input:focus{border-color:#444}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.p{background:#141414;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s}
+.p:hover{transform:translateY(-2px)}
+.p img{width:100%;height:200px;object-fit:cover;display:block}
+.p .info{padding:10px}
+.p b{font-size:13px}
+.p small{color:#888;font-size:11px;display:block;margin-top:2px}
+.back{color:#e50914;text-decoration:none;font-size:13px;margin-bottom:16px;display:inline-block}
+</style></head><body>
+<div class="wrap">
+  <a class="back" href="/">← Back to Anyroll</a>
+  <h1>People</h1>
+  <input id="q" placeholder="Search actors, directors…">
+  <div id="grid"></div>
+</div>
+<script>
+const grid = document.getElementById('grid');
+async function load(q='') {
+  grid.innerHTML = 'Loading…';
+  const r = await fetch('/api/people' + (q ? '?q='+encodeURIComponent(q) : ''));
+  const data = await r.json();
+  grid.innerHTML = '';
+  for (const p of data) {
+    const d = document.createElement('div');
+    d.className = 'p';
+    d.innerHTML = `
+      ${p.profile ? `<img src="${p.profile}" alt="">` : `<div style="height:200px;background:#333"></div>`}
+      <div class="info"><b>${p.name}</b><small>${(p.known_for||[]).join(', ')}</small></div>`;
+    grid.appendChild(d);
+  }
+}
+document.getElementById('q').addEventListener('input', e => load(e.target.value));
+load();
+</script>
+</body></html>
